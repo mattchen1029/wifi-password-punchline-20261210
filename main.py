@@ -40,8 +40,23 @@ def write_entry(line: str) -> str:
     return OUTPUT_PATH
 
 
+def validate_entry(line: str) -> None:
+    """Fail loudly unless ``line`` is exactly one line of 1-140 chars.
+
+    The sprint gate requires a single line within 1-140 characters;
+    anything else is a broken entry, not a quiet one.
+    """
+    if not line:
+        raise ValueError("entry line is empty")
+    if "\n" in line or "\r" in line:
+        raise ValueError("entry must be exactly one line")
+    if len(line) > 140:
+        raise ValueError(f"entry is {len(line)} chars, over the 140-char gate")
+
+
 def main() -> int:
     line = compose_entry()
+    validate_entry(line)
     path = write_entry(line)
     print(f"wrote entry to {path}")
     return 0
